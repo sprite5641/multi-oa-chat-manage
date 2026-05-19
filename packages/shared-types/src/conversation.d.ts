@@ -1,0 +1,54 @@
+import { z } from 'zod';
+export declare const ConversationStatusSchema: z.ZodEnum<["open", "snoozed", "resolved"]>;
+export type ConversationStatus = z.infer<typeof ConversationStatusSchema>;
+export declare const ConversationSchema: z.ZodObject<{
+    id: z.ZodString;
+    tenantId: z.ZodString;
+    channelId: z.ZodString;
+    contactId: z.ZodString;
+    status: z.ZodEnum<["open", "snoozed", "resolved"]>;
+    assigneeId: z.ZodNullable<z.ZodString>;
+    priority: z.ZodNumber;
+    nextSeq: z.ZodNumber;
+    openedAt: z.ZodString;
+    firstResponseAt: z.ZodNullable<z.ZodString>;
+    lastMessageAt: z.ZodString;
+    resolvedAt: z.ZodNullable<z.ZodString>;
+    snoozedUntil: z.ZodNullable<z.ZodString>;
+    createdAt: z.ZodString;
+    updatedAt: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    status: "open" | "snoozed" | "resolved";
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    tenantId: string;
+    channelId: string;
+    contactId: string;
+    assigneeId: string | null;
+    priority: number;
+    nextSeq: number;
+    openedAt: string;
+    firstResponseAt: string | null;
+    lastMessageAt: string;
+    resolvedAt: string | null;
+    snoozedUntil: string | null;
+}, {
+    status: "open" | "snoozed" | "resolved";
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    tenantId: string;
+    channelId: string;
+    contactId: string;
+    assigneeId: string | null;
+    priority: number;
+    nextSeq: number;
+    openedAt: string;
+    firstResponseAt: string | null;
+    lastMessageAt: string;
+    resolvedAt: string | null;
+    snoozedUntil: string | null;
+}>;
+export type Conversation = z.infer<typeof ConversationSchema>;
+//# sourceMappingURL=conversation.d.ts.map

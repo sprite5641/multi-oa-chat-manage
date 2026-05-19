@@ -45,7 +45,7 @@ export const useAuthStore = defineStore('auth', {
       this.activeTenantId = tenantId
     },
 
-    setUser(user: User, memberships: Membership[], activeTenantId: string) {
+    setUser(user: User, memberships: Membership[], activeTenantId: string | null) {
       this.user = user
       this.memberships = memberships
       this.activeTenantId = activeTenantId

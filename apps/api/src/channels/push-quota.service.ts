@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { Inject, Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { InjectRedis } from '@nestjs-modules/ioredis'
 import type Redis from 'ioredis'
-import { db } from '../infra/db'
-import { channels, channelPushHistory } from '../infra/db/schema'
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { REDIS } from '../infra/redis/redis.module'
+import { DRIZZLE } from '../infra/database/database.module'
+import { channels, channelPushHistory } from '../db/schema'
 import { eq, sql } from 'drizzle-orm'
 
 export const PLAN_QUOTA: Record<string, number> = {
@@ -47,7 +48,10 @@ function daysIntoMonth(): number {
 export class PushQuotaService {
   private readonly logger = new Logger(PushQuotaService.name)
 
-  constructor(@InjectRedis() private readonly redis: Redis) {}
+  constructor(
+    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof import('../db/schema')>,
+  ) {}
 
   /** Called by OutboundProcessor after each successful LINE push */
   async increment(channelId: string): Promise<void> {
@@ -64,7 +68,7 @@ export class PushQuotaService {
   }
 
   async getQuota(channelId: string): Promise<QuotaInfo> {
-    const [channel] = await db
+    const [channel] = await this.db
       .select()
       .from(channels)
       .where(eq(channels.id, channelId))
@@ -72,7 +76,7 @@ export class PushQuotaService {
 
     if (!channel) throw new Error(`Channel ${channelId} not found`)
 
-    const plan = channel.plan ?? 'free'
+    const plan = 'free'
     const planQuota = PLAN_QUOTA[plan] ?? PLAN_QUOTA.free!
     const ym = currentYearMonth()
     const used = await this.getCount(channelId, ym)
@@ -100,15 +104,15 @@ export class PushQuotaService {
     this.logger.log('Running nightly push-quota persist job')
     const ym = currentYearMonth()
 
-    const allChannels = await db.select({ id: channels.id }).from(channels)
+    const allChannels = await this.db.select({ id: channels.id }).from(channels)
 
     for (const { id } of allChannels) {
       const count = await this.getCount(id, ym)
-      await db
+      await this.db
         .update(channels)
         .set({
-          pushCountInPeriod: BigInt(count),
-          pushQuotaPeriodStart: new Date(`${ym}-01`),
+          pushCountInPeriod: count,
+          pushQuotaPeriodStart: `${ym}-01`,
         })
         .where(eq(channels.id, id))
     }
@@ -123,7 +127,7 @@ export class PushQuotaService {
 
     this.logger.log(`Archiving push quota for ${ym}`)
 
-    const allChannels = await db
+    const allChannels = await this.db
       .select({ id: channels.id, tenantId: channels.tenantId })
       .from(channels)
 
@@ -131,9 +135,9 @@ export class PushQuotaService {
       const count = await this.getCount(id, ym)
       if (count === 0) continue
 
-      await db
+      await this.db
         .insert(channelPushHistory)
-        .values({ channelId: id, tenantId, yearMonth: ym, count: BigInt(count) })
+        .values({ channelId: id, tenantId, yearMonth: ym, count })
         .onConflictDoUpdate({
           target: [channelPushHistory.channelId, channelPushHistory.yearMonth],
           set: { count: sql`excluded.count`, archivedAt: new Date() },
@@ -141,8 +145,8 @@ export class PushQuotaService {
     }
 
     // Reset DB counter for new period
-    await db
+    await this.db
       .update(channels)
-      .set({ pushCountInPeriod: BigInt(0), pushQuotaPeriodStart: new Date(`${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`) })
+      .set({ pushCountInPeriod: 0, pushQuotaPeriodStart: `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01` })
   }
 }

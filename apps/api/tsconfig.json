@@ -5,15 +5,16 @@
     "moduleResolution": "node",
     "target": "ES2022",
     "outDir": "dist",
+    "rootDir": "src",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "types": ["node", "jest"],
     "paths": {
-      "@oa-chat-center/shared-types": ["../../packages/shared-types/src/index.ts"],
-      "@oa-chat-center/line-sdk-wrapper": ["../../packages/line-sdk-wrapper/src/index.ts"],
+      "@oa-chat-center/shared-types": ["../../packages/shared-types/dist/index.d.ts"],
+      "@oa-chat-center/line-sdk-wrapper": ["../../packages/line-sdk-wrapper/dist/index.d.ts"],
       "meilisearch": ["./node_modules/meilisearch/dist/index.d.ts"]
     }
   },
-  "include": ["src/**/*", "../../packages/shared-types/src/**/*", "../../packages/line-sdk-wrapper/src/**/*"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test"]
 }

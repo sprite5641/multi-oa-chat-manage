@@ -1,4 +1,5 @@
 import type { Socket } from 'socket.io-client'
+import type { ComputedRef } from 'vue'
 
 async function fetchWsToken(apiBase: string): Promise<string | null> {
   try {
@@ -13,7 +14,7 @@ async function fetchWsToken(apiBase: string): Promise<string | null> {
   }
 }
 
-export function useSocket(): { socket: Socket | null; connected: ReturnType<typeof computed> } {
+export function useSocket(): { socket: Socket | null; connected: ComputedRef<boolean> } {
   if (import.meta.server) {
     return { socket: null, connected: computed(() => false) }
   }
@@ -65,13 +66,16 @@ export function useSocket(): { socket: Socket | null; connected: ReturnType<type
       socket.on('typing', (e) => inboxStore.setTyping(e))
       socket.on('presence', (e) => presenceStore.apply(e))
       socket.on('read:update', (e) => messagesStore.upsert(e))
+      socket.on('reminder:fire', (e: { noteId: string; conversationId: string; body: string; remindAt: string }) => {
+        realtimeStore.addReminder(e)
+      })
 
       realtimeStore.setSocket(socket)
     })
   }
 
   return {
-    socket: realtimeStore.socket,
+    socket: realtimeStore.socket as Socket | null,
     connected: computed(() => realtimeStore.connected),
   }
 }

@@ -18,8 +18,16 @@ import { AttachmentsModule } from './attachments/attachments.module';
 import { WorkersModule } from './workers/workers.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { ConversationsModule } from './conversations/conversations.module';
+import { ContactsModule } from './contacts/contacts.module';
 import { AuditModule } from './audit/audit.module';
 import { PdpaModule } from './pdpa/pdpa.module';
+import { QuickRepliesModule } from './quick-replies/quick-replies.module';
+import { NotesModule } from './notes/notes.module';
+import { AutoTagsModule } from './auto-tags/auto-tags.module';
+import { ReportsModule } from './reports/reports.module';
+import { BroadcastsModule } from './broadcasts/broadcasts.module';
+import { AutoRepliesModule } from './auto-replies/auto-replies.module';
+import { SegmentsModule } from './segments/segments.module';
 
 @Module({
   imports: [
@@ -73,8 +81,16 @@ import { PdpaModule } from './pdpa/pdpa.module';
     WorkersModule,
     RealtimeModule,
     ConversationsModule,
+    ContactsModule,
     AuditModule,
     PdpaModule,
+    QuickRepliesModule,
+    NotesModule,
+    AutoTagsModule,
+    ReportsModule,
+    BroadcastsModule,
+    AutoRepliesModule,
+    SegmentsModule,
   ],
 })
 export class AppModule {}

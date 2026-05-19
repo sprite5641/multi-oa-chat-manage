@@ -14,30 +14,11 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({ logger: false }),
-    { bufferLogs: true },
+    { bufferLogs: true, rawBody: true },
   );
 
   // Use nestjs-pino as the app logger
   app.useLogger(app.get(Logger));
-
-  // Raw body needed for LINE webhook signature verification
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fastify = app.getHttpAdapter().getInstance() as any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (fastify as { addContentTypeParser: (...args: any[]) => void }).addContentTypeParser(
-    'application/json',
-    { parseAs: 'buffer' },
-    (req: { url?: string }, body: Buffer, done: (err: Error | null, body?: unknown) => void) => {
-      if ((req.url ?? '').startsWith('/webhooks/')) {
-        (req as Record<string, unknown>)['rawBody'] = body;
-      }
-      try {
-        done(null, JSON.parse(body.toString('utf8')) as unknown);
-      } catch (err) {
-        done(err as Error);
-      }
-    },
-  );
 
   // Security headers
   await app.register(fastifyHelmet as any, {

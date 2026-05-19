@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: 'guest' })
 
 const { login, loginWithGoogle } = useAuth()
 const router = useRouter()

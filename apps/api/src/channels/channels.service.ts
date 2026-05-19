@@ -12,7 +12,11 @@ import { DRIZZLE } from '../infra/database/database.module';
 import { REDIS } from '../infra/redis/redis.module';
 import { KmsService } from '../infra/kms/kms.service';
 import * as schema from '../db/schema';
-import type { ConnectChannelDto } from './dto/channel.dto';
+import type {
+  ConnectChannelDto,
+  ListChannelsQuery,
+  UpdateChannelDto,
+} from './dto/channel.dto';
 
 const CHANNEL_HASH_TTL = 300; // 5 minutes
 
@@ -79,16 +83,70 @@ export class ChannelsService {
     return this.toResponse(channel, apiBase);
   }
 
-  async list(tenantId: string, apiBase: string): Promise<ChannelResponse[]> {
+  async list(
+    tenantId: string,
+    apiBase: string,
+    query: ListChannelsQuery = {},
+  ): Promise<ChannelResponse[]> {
+    const conditions = [eq(schema.channels.tenantId, tenantId)];
+    if (query.status && query.status !== 'all') {
+      conditions.push(eq(schema.channels.status, query.status));
+    }
     const rows = await this.db
       .select()
       .from(schema.channels)
-      .where(and(
-        eq(schema.channels.tenantId, tenantId),
-        eq(schema.channels.status, 'active'),
-      ));
+      .where(and(...conditions));
 
     return rows.map((r) => this.toResponse(r, apiBase));
+  }
+
+  async findOneResponse(
+    tenantId: string,
+    id: string,
+    apiBase: string,
+  ): Promise<ChannelResponse> {
+    const channel = await this.findById(tenantId, id);
+    return this.toResponse(channel, apiBase);
+  }
+
+  async update(
+    tenantId: string,
+    id: string,
+    dto: UpdateChannelDto,
+    apiBase: string,
+  ): Promise<ChannelResponse> {
+    // Ensure existence + tenant scope
+    await this.findById(tenantId, id);
+
+    const patch: Partial<typeof schema.channels.$inferInsert> & { updatedAt: Date } = {
+      updatedAt: new Date(),
+    };
+    if (dto.displayName !== undefined) patch.displayName = dto.displayName;
+    if (dto.pictureUrl !== undefined) patch.pictureUrl = dto.pictureUrl;
+    if (dto.status !== undefined) patch.status = dto.status;
+    if (dto.channelSecret !== undefined) {
+      patch.channelSecretEnc = this.kms.encrypt(dto.channelSecret);
+    }
+    if (dto.channelAccessToken !== undefined) {
+      patch.channelAccessTokenEnc =
+        dto.channelAccessToken === null ? null : this.kms.encrypt(dto.channelAccessToken);
+    }
+    if (dto.assertionPublicKeyPem !== undefined) {
+      patch.assertionSigningKeyId =
+        dto.assertionPublicKeyPem === null ? null : `pem:${id}`;
+    }
+
+    const [updated] = await this.db
+      .update(schema.channels)
+      .set(patch)
+      .where(and(eq(schema.channels.id, id), eq(schema.channels.tenantId, tenantId)))
+      .returning();
+
+    if (!updated) throw new NotFoundException('Channel not found');
+
+    // Invalidate webhook-hash cache since channel data changed
+    await this.redis.del(`channel:hash:${updated.webhookHash}`);
+    return this.toResponse(updated, apiBase);
   }
 
   async findById(tenantId: string, id: string): Promise<typeof schema.channels.$inferSelect> {
@@ -148,9 +206,11 @@ export class ChannelsService {
       .update(schema.channels)
       .set({ status: 'suspended', updatedAt: new Date() })
       .where(and(eq(schema.channels.id, id), eq(schema.channels.tenantId, tenantId)))
-      .returning({ id: schema.channels.id });
+      .returning({ id: schema.channels.id, webhookHash: schema.channels.webhookHash });
 
     if (result.length === 0) throw new NotFoundException('Channel not found');
+    const row = result[0];
+    if (row) await this.redis.del(`channel:hash:${row.webhookHash}`);
   }
 
   async incrementPushCount(channelId: string): Promise<void> {

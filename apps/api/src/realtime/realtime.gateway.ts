@@ -112,6 +112,8 @@ export class RealtimeGateway
 
       // Tenant-scoped broadcast room
       await client.join(`t:${tenantId}`);
+      // Per-user room for direct notifications (e.g. reminders)
+      await client.join(`user:${user.id}`);
       await this.presence.handleConnect(user.id, tenantId);
 
       this.logger.debug(`Connected: ${client.id} user=${user.id} tenant=${tenantId}`);

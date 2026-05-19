@@ -1,0 +1,9 @@
+{"t":0,"agent":"a378f15","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a8addf5","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"aba01dc","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a4e0c0b","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a8addf5","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":532978}
+{"t":0,"agent":"af56b7b","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"abe7ec1","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"a9e53c9","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"af56b7b","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":553176}

@@ -1,13 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
-  ssr: true,
+  ssr: false,
 
   modules: [
     '@pinia/nuxt',
     '@nuxtjs/tailwindcss',
     '@nuxt/icon',
     '@vueuse/nuxt',
+  ],
+
+  components: [
+    { path: '~/components', pathPrefix: false },
   ],
 
   runtimeConfig: {
@@ -59,5 +63,5 @@ export default defineNuxtConfig({
     typeCheck: false,
   },
 
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 })

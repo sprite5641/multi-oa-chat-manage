@@ -73,8 +73,9 @@ onMounted(() => void fetchPage())
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
-    <h1 class="text-2xl font-semibold mb-6">Audit Log</h1>
+  <AdminSettingsLayout>
+    <div class="p-6 max-w-6xl mx-auto">
+      <h1 class="text-2xl font-semibold mb-6">Audit Log</h1>
 
     <!-- Filters -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
@@ -156,5 +157,6 @@ onMounted(() => void fetchPage())
       </button>
       <span v-if="loading" class="text-sm text-gray-400">Loading...</span>
     </div>
-  </div>
+    </div>
+  </AdminSettingsLayout>
 </template>

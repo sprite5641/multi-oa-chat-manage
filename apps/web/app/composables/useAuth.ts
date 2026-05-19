@@ -5,12 +5,44 @@ export function useAuth() {
 
   async function fetchMe(): Promise<boolean> {
     try {
-      const data = await apiFetch<{
-        user: { id: string; email: string; displayName: string; avatarUrl?: string; totpEnabled: boolean }
-        memberships: Array<{ tenantId: string; tenantSlug: string; tenantName: string; role: 'owner' | 'admin' | 'agent' }>
-        activeTenantId: string
+      const me = await apiFetch<{
+        id: string
+        email: string
+        displayName: string
+        avatarUrl: string | null
+        totpEnabled: boolean
+        activeTenantId: string | null
+        role: 'owner' | 'admin' | 'agent' | null
       }>('/api/v1/auth/me')
-      auth.setUser(data.user, data.memberships, data.activeTenantId)
+
+      const memberships: Membership[] = []
+      if (me.activeTenantId && me.role) {
+        try {
+          const tenant = await apiFetch<{ id: string; slug: string; name: string }>(
+            '/api/v1/tenants/current',
+          )
+          memberships.push({
+            tenantId: tenant.id,
+            tenantSlug: tenant.slug,
+            tenantName: tenant.name,
+            role: me.role,
+          })
+        } catch {
+          // tenant lookup failed — leave memberships empty
+        }
+      }
+
+      auth.setUser(
+        {
+          id: me.id,
+          email: me.email,
+          displayName: me.displayName,
+          avatarUrl: me.avatarUrl ?? undefined,
+          totpEnabled: me.totpEnabled,
+        },
+        memberships,
+        me.activeTenantId,
+      )
       return true
     } catch {
       auth.clear()

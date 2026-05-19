@@ -58,16 +58,6 @@ export class OutboundProcessor extends WorkerHost {
       .limit(1);
     if (!conv) throw new Error(`Conversation not found for message ${messageId}`);
 
-    const [contact] = await this.db
-      .select()
-      .from(schema.contacts)
-      .where(and(
-        eq(schema.contacts.id, conv.contactId),
-        eq(schema.contacts.channelId, conv.channelId),
-      ))
-      .limit(1);
-    if (!contact) throw new Error(`Contact not found for conversation ${conv.id}`);
-
     const channel = await this.db
       .select()
       .from(schema.channels)
@@ -75,6 +65,33 @@ export class OutboundProcessor extends WorkerHost {
       .limit(1)
       .then((rows) => rows[0]);
     if (!channel) throw new Error(`Channel not found: ${conv.channelId}`);
+
+    // Determine the LINE recipient ID (user, group, or room)
+    let lineRecipientId: string;
+    if (conv.sourceType === 'group' || conv.sourceType === 'room') {
+      // For group/room conversations, push to the group/room ID
+      if (!conv.groupId) throw new Error(`Group conversation ${conv.id} missing groupId`);
+      const [lineGroup] = await this.db
+        .select()
+        .from(schema.lineGroups)
+        .where(eq(schema.lineGroups.id, conv.groupId))
+        .limit(1);
+      if (!lineGroup) throw new Error(`LineGroup not found for conversation ${conv.id}`);
+      lineRecipientId = lineGroup.lineGroupId;
+    } else {
+      // 1:1 user conversation — push to contact's LINE user ID
+      if (!conv.contactId) throw new Error(`User conversation ${conv.id} missing contactId`);
+      const [contact] = await this.db
+        .select()
+        .from(schema.contacts)
+        .where(and(
+          eq(schema.contacts.id, conv.contactId),
+          eq(schema.contacts.channelId, conv.channelId),
+        ))
+        .limit(1);
+      if (!contact) throw new Error(`Contact not found for conversation ${conv.id}`);
+      lineRecipientId = contact.lineUserId;
+    }
 
     const linePayload = this.payloadMapper.toLinePayload(
       msg.contentType,
@@ -84,6 +101,7 @@ export class OutboundProcessor extends WorkerHost {
     // Check reply-token lock (SET conv:<id>:reply_token NX EX 30 in IngestProcessor)
     // If the key exists and hasn't expired, we can use the free Reply API instead of paid Push API.
     // Reply tokens are set for 30s after inbound message; claimed once per token.
+    // Note: group/room reply tokens work the same way — LINE accepts them for group events too.
     const replyTokenKey = `conv:${conv.id}:reply_token`;
     const replyToken = await this.redis.getdel(replyTokenKey);
 
@@ -94,8 +112,8 @@ export class OutboundProcessor extends WorkerHost {
         // Use free Reply API (reply token valid for ~30s from inbound event)
         await client.replyMessage(replyToken, [linePayload as Parameters<typeof client.replyMessage>[1][0]]);
       } else {
-        // Use Push API (billed)
-        await client.pushMessage(contact.lineUserId, [linePayload as Parameters<typeof client.pushMessage>[1][0]]);
+        // Use Push API (billed) — lineRecipientId works for user, group, and room IDs
+        await client.pushMessage(lineRecipientId, [linePayload as Parameters<typeof client.pushMessage>[1][0]]);
         await this.channels.incrementPushCount(channel.id);
       }
 

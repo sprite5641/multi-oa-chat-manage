@@ -7,6 +7,8 @@ export interface Message {
   direction: 'inbound' | 'outbound'
   senderType: 'contact' | 'agent' | 'bot' | 'system'
   senderId?: string
+  /** LINE user ID of the sender — populated for inbound group/room messages */
+  senderLineUserId?: string
   contentType: 'text' | 'sticker' | 'image' | 'video' | 'audio' | 'location' | 'file' | 'flex'
   content: Record<string, unknown>
   clientMessageId?: string

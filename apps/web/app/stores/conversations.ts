@@ -14,6 +14,8 @@ export interface ConversationSummary {
   id: string
   tenantId: string
   channelId: string
+  /** 'user' for 1:1, 'group' or 'room' for LINE group/room conversations */
+  sourceType?: 'user' | 'group' | 'room'
   contact: ConversationContact
   status: ConvStatus
   assigneeId?: string
@@ -166,7 +168,7 @@ export const useConversationsStore = defineStore('conversations', {
           if (this.byId[id]) this.byId[id].status = 'open'
           await apiFetch(`/api/v1/conversations/${id}/reopen`, { method: 'POST' })
         } else if (action === 'assign') {
-          await apiFetch(`/api/v1/conversations/${id}/assign`, { method: 'PATCH', body: payload })
+          await apiFetch(`/api/v1/conversations/${id}/assign`, { method: 'PATCH', body: payload as Record<string, unknown> })
         }
       } catch (err) {
         if (prev && this.byId[id]) this.byId[id] = prev

@@ -1,0 +1,7 @@
+{
+  "tool_name": "Read",
+  "tool_input_preview": "{\"file_path\":\"/Users/prachayatatiyasamrit/works/oa-chat-center/apps/api/src/auto-replies/dto\"}",
+  "error": "EISDIR: illegal operation on a directory, read '/Users/prachayatatiyasamrit/works/oa-chat-center/apps/api/src/auto-replies/dto'",
+  "timestamp": "2026-05-19T15:17:46.544Z",
+  "retry_count": 2
+}

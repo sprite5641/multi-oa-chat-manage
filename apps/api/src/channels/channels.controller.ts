@@ -2,8 +2,11 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Param,
+  ParseUUIDPipe,
+  Query,
   Body,
   UseGuards,
   HttpCode,
@@ -18,7 +21,12 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { ChannelsService } from './channels.service';
 import { LineTokenService } from './line-token.service';
-import { ConnectChannelSchema, VerifyChannelSchema } from './dto/channel.dto';
+import {
+  ConnectChannelSchema,
+  VerifyChannelSchema,
+  UpdateChannelSchema,
+  ListChannelsQuerySchema,
+} from './dto/channel.dto';
 import type { SessionUser } from '@oa-chat-center/shared-types';
 
 @Controller('api/v1/channels')
@@ -35,8 +43,20 @@ export class ChannelsController {
   }
 
   @Get()
-  async list(@CurrentTenant() tenantId: string) {
-    return this.channels.list(tenantId, this.apiBase);
+  async list(
+    @CurrentTenant() tenantId: string,
+    @Query() rawQuery: Record<string, unknown>,
+  ) {
+    const query = ListChannelsQuerySchema.parse(rawQuery);
+    return this.channels.list(tenantId, this.apiBase, query);
+  }
+
+  @Get(':id')
+  async findOne(
+    @CurrentTenant() tenantId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.channels.findOneResponse(tenantId, id, this.apiBase);
   }
 
   @Post()
@@ -50,12 +70,24 @@ export class ChannelsController {
     return this.channels.connect(tenantId, parsed.data, this.apiBase);
   }
 
+  @Patch(':id')
+  @Roles('owner', 'admin')
+  async update(
+    @CurrentTenant() tenantId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    const parsed = UpdateChannelSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
+    return this.channels.update(tenantId, id, parsed.data, this.apiBase);
+  }
+
   @Post(':id/verify')
   @Roles('owner', 'admin')
   @HttpCode(HttpStatus.OK)
   async verify(
     @CurrentTenant() tenantId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: unknown,
   ) {
     const parsed = VerifyChannelSchema.safeParse(body);
@@ -76,7 +108,7 @@ export class ChannelsController {
   @HttpCode(HttpStatus.OK)
   async rotateToken(
     @CurrentTenant() tenantId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() _user: SessionUser,
   ) {
     const channel = await this.channels.findById(tenantId, id);
@@ -90,7 +122,7 @@ export class ChannelsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
     @CurrentTenant() tenantId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     await this.channels.softDelete(id, tenantId);
   }
