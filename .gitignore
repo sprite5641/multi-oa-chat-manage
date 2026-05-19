@@ -15,3 +15,9 @@ coverage/
 *.tsbuildinfo
 pnpm-lock.yaml
 .pnpm-store/
+
+# OMC team mode ephemeral state (keep plans/ and handoffs/)
+.omc/state/
+.omc/sessions/
+.omc/drafts/
+.omc/project-memory.json
