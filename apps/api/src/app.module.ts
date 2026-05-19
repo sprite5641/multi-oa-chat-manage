@@ -14,6 +14,7 @@ import { TenantsModule } from './tenants/tenants.module';
 import { ChannelsModule } from './channels/channels.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { MessagesModule } from './messages/messages.module';
+import { AttachmentsModule } from './attachments/attachments.module';
 import { WorkersModule } from './workers/workers.module';
 
 @Module({
@@ -64,6 +65,7 @@ import { WorkersModule } from './workers/workers.module';
     ChannelsModule,
     WebhooksModule,
     MessagesModule,
+    AttachmentsModule,
     WorkersModule,
   ],
 })

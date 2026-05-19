@@ -10,4 +10,5 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: true
   protobufjs: true
+  sharp: true
   vue-demi: true

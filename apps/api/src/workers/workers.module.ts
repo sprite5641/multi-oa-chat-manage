@@ -9,6 +9,8 @@ import { ContactsService } from '../contacts/contacts.service';
 import { AssignmentService } from '../conversations/assignment.service';
 import { IngestProcessor } from './ingest/ingest.processor';
 import { OutboundProcessor } from './outbound/outbound.processor';
+import { AttachmentsFetchProcessor } from './attachments/attachments-fetch.processor';
+import { AttachmentsThumbnailProcessor } from './attachments/attachments-thumbnail.processor';
 
 @Module({
   imports: [
@@ -18,6 +20,7 @@ import { OutboundProcessor } from './outbound/outbound.processor';
     BullModule.registerQueue(
       { name: 'ingest.webhook.line' },
       { name: 'attachments.fetch' },
+      { name: 'attachments.thumbnail' },
       { name: 'outbound.line.send' },
     ),
   ],
@@ -28,6 +31,8 @@ import { OutboundProcessor } from './outbound/outbound.processor';
     AssignmentService,
     IngestProcessor,
     OutboundProcessor,
+    AttachmentsFetchProcessor,
+    AttachmentsThumbnailProcessor,
   ],
 })
 export class WorkersModule {}
