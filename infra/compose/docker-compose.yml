@@ -39,13 +39,9 @@ services:
       PGBOUNCER_CLIENT_IDLE_TIMEOUT: "0"
       PGBOUNCER_IGNORE_STARTUP_PARAMETERS: extra_float_digits
     ports:
-      - "5433:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -p 5432"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
+      - "5433:6432"
+    # Healthcheck removed: pgbouncer/pgbouncer image has no nc/curl/pg_isready
+    # Use port reachability test from another container instead if needed.
 
   redis:
     image: redis:7-alpine
