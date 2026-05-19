@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { ChannelsModule } from './channels/channels.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { MessagesModule } from './messages/messages.module';
 import { WorkersModule } from './workers/workers.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { WorkersModule } from './workers/workers.module';
     TenantsModule,
     ChannelsModule,
     WebhooksModule,
+    MessagesModule,
     WorkersModule,
   ],
 })

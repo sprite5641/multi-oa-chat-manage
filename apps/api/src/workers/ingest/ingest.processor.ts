@@ -145,7 +145,13 @@ export class IngestProcessor extends WorkerHost {
         }
         messageId = msg.id;
 
-        // 5. Auto-assign if unassigned
+        // 5. Cache reply token for 30s (NX = only if not already set) so OutboundProcessor
+        // can use the free Reply API instead of the paid Push API if agent responds within window.
+        if (normalized.replyToken) {
+          await this.redis.set(`conv:${conv.id}:reply_token`, normalized.replyToken, 'EX', 30, 'NX');
+        }
+
+        // 6. Auto-assign if unassigned
         if (!conv.assigneeId) {
           await this.assignment.autoAssign(tx, conv.id);
         }
