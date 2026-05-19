@@ -1,2 +1,7 @@
-// LINE SDK wrapper — full implementation in task #7 (P2.1)
-export * from './types';
+export { LineClient } from './client';
+export type { LineClientOptions, TokenSource, StaticTokenSource, AssertionTokenSource } from './client';
+export { verifySignature } from './signature';
+export { mintAccessToken, clearTokenCache } from './token';
+export { createMetrics } from './metrics';
+export type { LineMetrics } from './metrics';
+export { withRetry } from './retry';
