@@ -11,9 +11,11 @@ import * as schema from '../../db/schema';
 import { NormalizerService } from '../../messages/normalizer.service';
 import { ContactsService } from '../../contacts/contacts.service';
 import { AssignmentService } from '../../conversations/assignment.service';
+import { withJobTraceContext } from '../../infra/otel-propagation';
 
 interface IngestJobData {
   eventId: string;
+  traceContext?: Record<string, string>;
 }
 
 @Processor('ingest.webhook.line', { concurrency: 30 })
@@ -32,6 +34,10 @@ export class IngestProcessor extends WorkerHost {
   }
 
   async process(job: Job<IngestJobData>): Promise<void> {
+    return withJobTraceContext(job.data.traceContext, 'ingest.process', () => this._process(job));
+  }
+
+  private async _process(job: Job<IngestJobData>): Promise<void> {
     const { eventId } = job.data;
 
     // Load event — skip if already processed (defensive idempotency)

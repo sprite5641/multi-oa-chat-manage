@@ -71,4 +71,12 @@ export class R2Service {
       { expiresIn: expiresInSeconds },
     );
   }
+
+  getClient(): S3Client {
+    return this.client;
+  }
+
+  getBucket(): string {
+    return this.bucket;
+  }
 }

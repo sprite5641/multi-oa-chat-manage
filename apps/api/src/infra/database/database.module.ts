@@ -14,7 +14,9 @@ export const DRIZZLE = Symbol('DRIZZLE');
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const url = config.getOrThrow<string>('DATABASE_URL');
-        const client = postgres(url, { max: 10 });
+        // prepare: false required for PgBouncer transaction-pooling mode
+        // (prepared statements are connection-scoped; pooler does not preserve them)
+        const client = postgres(url, { max: 10, prepare: false });
         return drizzle(client, { schema });
       },
     },

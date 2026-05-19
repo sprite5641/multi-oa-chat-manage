@@ -14,6 +14,7 @@ import type { FastifyRequest } from 'fastify';
 import { ChannelsService } from '../channels/channels.service';
 import { LineTokenService } from '../channels/line-token.service';
 import { InboundEventsRepository } from './inbound-events.repository';
+import { injectTraceContext } from '../infra/otel-propagation';
 
 interface LineWebhookEvent {
   webhookEventId?: string;
@@ -79,7 +80,7 @@ export class WebhooksController {
         if (result.inserted && signatureValid && event.webhookEventId) {
           await this.ingestQueue.add(
             'event',
-            { eventId: result.id },
+            { eventId: result.id, traceContext: injectTraceContext() },
             {
               jobId: event.webhookEventId,
               removeOnComplete: true,
