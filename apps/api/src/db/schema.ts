@@ -242,3 +242,20 @@ export const auditEvents = pgTable('audit_events', {
   userAgent: text('user_agent'),
   occurredAt: timestamptz('occurred_at').notNull().defaultNow(),
 });
+
+export const pdpaJobs = pgTable(
+  'pdpa_jobs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(), // 'export' | 'erasure'
+    status: text('status').notNull().default('queued'), // 'queued' | 'running' | 'ready' | 'failed'
+    metadata: jsonb('metadata').notNull().default({}),
+    downloadUrl: text('download_url'),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+    completedAt: timestamptz('completed_at'),
+  },
+  (t) => ({
+    idxTenantKindStatus: index('idx_pdpa_jobs_tenant_kind_status').on(t.tenantId, t.kind, t.status),
+  }),
+);
