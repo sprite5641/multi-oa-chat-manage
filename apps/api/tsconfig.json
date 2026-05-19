@@ -5,13 +5,12 @@
     "moduleResolution": "node",
     "target": "ES2022",
     "outDir": "dist",
-    "rootDir": "src",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "paths": {
       "@oa-chat-center/shared-types": ["../../packages/shared-types/src/index.ts"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../../packages/shared-types/src/**/*"],
   "exclude": ["node_modules", "dist", "test"]
 }
