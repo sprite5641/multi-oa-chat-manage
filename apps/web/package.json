@@ -1,0 +1,31 @@
+{
+  "name": "@oa-chat-center/web",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "type-check": "nuxt typecheck",
+    "lint": "eslint . --ext .ts,.vue"
+  },
+  "dependencies": {
+    "nuxt": "^4.0.0",
+    "vue": "^3.4.27",
+    "vue-router": "^4.3.2",
+    "@pinia/nuxt": "^0.7.0",
+    "pinia": "^2.1.7",
+    "socket.io-client": "^4.7.5",
+    "vue-virtual-scroller": "^2.0.0-beta.8",
+    "zod": "^3.23.8",
+    "@vueuse/nuxt": "^10.10.0",
+    "@vueuse/core": "^10.10.0"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "latest",
+    "@nuxt/eslint": "^0.3.13",
+    "@types/node": "^20.12.12",
+    "typescript": "^5.4.5"
+  }
+}
