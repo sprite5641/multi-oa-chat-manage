@@ -15,12 +15,14 @@ env:
   MINIO_ACCESS_KEY: minio_admin
   MINIO_SECRET_KEY: minio_password
   MINIO_BUCKET: oa-chat-attachments
+  MEILI_MASTER_KEY: meili_master_key_ci
+  MEILI_URL: http://localhost:7700
   API_BASE: http://localhost:3000
-  WEB_BASE_URL: http://localhost:3001
+  OTEL_EXPORTER_OTLP_ENDPOINT: ''   # disabled in CI
 
 jobs:
   integration-tests:
-    name: AC Integration Tests
+    name: AC Integration Tests (AC4, AC5, AC6, AC7, AC9, AC10)
     runs-on: ubuntu-latest
 
     services:
@@ -52,7 +54,23 @@ jobs:
           MINIO_ROOT_USER: minio_admin
           MINIO_ROOT_PASSWORD: minio_password
         ports: ['9000:9000']
-        # TODO: MinIO doesn't support Docker healthcheck via service syntax; add a startup delay below
+        options: >-
+          --health-cmd "curl -f http://localhost:9000/minio/health/live || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      meilisearch:
+        image: getmeili/meilisearch:latest
+        env:
+          MEILI_MASTER_KEY: meili_master_key_ci
+          MEILI_ENV: development
+        ports: ['7700:7700']
+        options: >-
+          --health-cmd "curl -f http://localhost:7700/health || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
@@ -70,33 +88,46 @@ jobs:
         run: pnpm install
 
       - name: Run DB migrations
+        run: pnpm --filter db migrate
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+
+      - name: Create MinIO bucket
         run: |
-          # TODO: replace with actual migration command once db/ runner is wired into CI
-          # pnpm --filter db migrate:up
-          echo "TODO: run migrations"
+          curl -sf http://localhost:9000/minio/health/live
+          npx --yes mc alias set local http://localhost:9000 minio_admin minio_password
+          npx --yes mc mb local/oa-chat-attachments || true
 
       - name: Build API
         run: pnpm --filter @oa-chat-center/api build
 
       - name: Start API
         run: |
-          # TODO: start API in background, wait for health endpoint
-          # pnpm --filter @oa-chat-center/api dev &
-          # npx wait-on http://localhost:3000/health --timeout 30000
-          echo "TODO: start API"
+          pnpm --filter @oa-chat-center/api start &
+          npx --yes wait-on http://localhost:3000/healthz --timeout 30000
         env:
           NODE_ENV: test
+          PORT: 3000
 
       - name: Run AC integration tests
-        run: |
-          # TODO: uncomment when tests are implemented
-          # pnpm --filter @oa-chat-center/integration-tests test
-          echo "TODO: run integration tests"
+        run: pnpm --filter @oa-chat-center/integration-tests test
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          API_BASE: ${{ env.API_BASE }}
 
       - name: Run AC e2e tests (API)
-        run: |
-          # pnpm --filter @oa-chat-center/api test:e2e
-          echo "TODO: run e2e tests"
+        run: pnpm --filter @oa-chat-center/api test:e2e
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          REDIS_URL: ${{ env.REDIS_URL }}
+          SESSION_SECRET: ${{ env.SESSION_SECRET }}
+          KMS_LOCAL_KEY: ${{ env.KMS_LOCAL_KEY }}
+          MINIO_ENDPOINT: ${{ env.MINIO_ENDPOINT }}
+          MINIO_ACCESS_KEY: ${{ env.MINIO_ACCESS_KEY }}
+          MINIO_SECRET_KEY: ${{ env.MINIO_SECRET_KEY }}
+          MINIO_BUCKET: ${{ env.MINIO_BUCKET }}
+          MEILI_MASTER_KEY: ${{ env.MEILI_MASTER_KEY }}
+          MEILI_URL: ${{ env.MEILI_URL }}
 
       - name: Upload test results
         if: always()
@@ -108,27 +139,106 @@ jobs:
             tests/integration/test-results/
 
   load-tests:
-    name: AC3 Load Test (50 RPS webhook)
+    name: AC3 Load Test (50 RPS webhook, 5 min)
     runs-on: ubuntu-latest
-    # TODO: only run on main branch after full infra is up
-    if: false
+    # Only run on main branch push (not PRs) — needs real infra
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: integration-tests
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: oa_chat_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
       - name: Install k6
         run: |
-          sudo gpg -k
-          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-          sudo apt-get update
-          sudo apt-get install k6
+          sudo gpg --no-default-keyring \
+            --keyring /usr/share/keyrings/k6-archive-keyring.gpg \
+            --keyserver hkp://keyserver.ubuntu.com:80 \
+            --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" \
+            | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update -qq && sudo apt-get install -y k6
 
-      - name: Run webhook load test
+      - name: Run DB migrations
+        run: pnpm --filter db migrate
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+
+      - name: Seed webhook test channel
+        id: seed
         run: |
-          # TODO: start API first, then:
-          # k6 run tests/load/webhook-50rps.js \
-          #   --env WEBHOOK_URL=$API_BASE \
-          #   --env WEBHOOK_HASH=$TEST_WEBHOOK_HASH \
-          #   --env CHANNEL_SECRET=$TEST_CHANNEL_SECRET
-          echo "TODO: run k6 load test"
+          # Insert a test tenant + channel and output hash + secret for k6
+          RESULT=$(psql "$DATABASE_URL" -t -c "
+            WITH t AS (INSERT INTO tenants (slug, name, plan) VALUES ('k6-test', 'K6 Test', 'free') RETURNING id),
+                 c AS (INSERT INTO channels (tenant_id, line_channel_id, channel_secret_enc, webhook_hash)
+                       SELECT id, 'k6-channel', decode('6b362d7365637265740000000000000000000000000000000000000000000000', 'hex'), 'k6testwebhookhash00000000000000a0'
+                       FROM t RETURNING webhook_hash)
+            SELECT webhook_hash FROM c
+          ")
+          echo "WEBHOOK_HASH=$(echo $RESULT | tr -d ' ')" >> $GITHUB_OUTPUT
+          echo "CHANNEL_SECRET=k6-secret" >> $GITHUB_OUTPUT
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+
+      - name: Build and start API
+        run: |
+          pnpm --filter @oa-chat-center/api build
+          pnpm --filter @oa-chat-center/api start &
+          npx --yes wait-on http://localhost:3000/healthz --timeout 30000
+        env:
+          NODE_ENV: test
+          PORT: 3000
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          REDIS_URL: ${{ env.REDIS_URL }}
+          SESSION_SECRET: ${{ env.SESSION_SECRET }}
+          KMS_LOCAL_KEY: ${{ env.KMS_LOCAL_KEY }}
+
+      - name: Run AC3 webhook load test (50 RPS, 300s)
+        run: |
+          k6 run tests/load/webhook-50rps.js \
+            --env WEBHOOK_URL=http://localhost:3000 \
+            --env WEBHOOK_HASH=${{ steps.seed.outputs.WEBHOOK_HASH }} \
+            --env CHANNEL_SECRET=${{ steps.seed.outputs.CHANNEL_SECRET }} \
+            --out json=tests/load/results/k6-results.json
+        continue-on-error: false
+
+      - name: Upload k6 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-results
+          path: tests/load/results/

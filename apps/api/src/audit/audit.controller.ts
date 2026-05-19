@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Session, UseGuards } from '@nestjs/common';
 import type { Session as SecureSession } from '@fastify/secure-session';
-import { AuditService } from './audit.service';
+import { AuditService, type AuditQuery } from './audit.service';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 
@@ -23,6 +23,17 @@ export class AuditController {
   ) {
     const tenantId = session.get('activeTenantId') as string;
     const limit = limitRaw ? parseInt(limitRaw, 10) : undefined;
-    return this.audit.query(tenantId, { actor, action, resource, from, to, cursor, limit });
+
+    // Build query object without setting optional keys to undefined (exactOptionalPropertyTypes)
+    const q: AuditQuery = {};
+    if (actor) q.actor = actor;
+    if (action) q.action = action;
+    if (resource) q.resource = resource;
+    if (from) q.from = from;
+    if (to) q.to = to;
+    if (cursor) q.cursor = cursor;
+    if (limit !== undefined) q.limit = limit;
+
+    return this.audit.query(tenantId, q);
   }
 }
