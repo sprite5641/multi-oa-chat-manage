@@ -37,11 +37,25 @@ export function useSocket(): { socket: Socket | null; connected: ReturnType<type
 
       socket.on('connect', () => {
         realtimeStore.setConnected(true)
+
         // Heartbeat every 15s for presence
         const heartbeatInterval = setInterval(() => {
           if (socket.connected) socket.emit('heartbeat')
         }, 15000)
         socket.on('disconnect', () => clearInterval(heartbeatInterval))
+
+        // Reconnect sync: replay missed messages for open conversations
+        const convStore = useConversationsStore()
+        const msgStore = useMessagesStore()
+        for (const conv of convStore.list) {
+          const msgs = msgStore.byConversation[conv.id]
+          const lastSeq = msgs?.at(-1)?.seq ?? 0
+          socket.emit('sync', { conversationId: conv.id, lastSeq })
+        }
+      })
+
+      socket.on('sync:replay', (msgs: import('../stores/messages').Message[]) => {
+        useMessagesStore().applySync(msgs)
       })
 
       socket.on('disconnect', () => realtimeStore.setConnected(false))

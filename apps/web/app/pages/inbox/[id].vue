@@ -5,11 +5,9 @@
       <ConversationList />
     </div>
 
-    <!-- Conversation detail placeholder (Task #17) -->
-    <div class="flex flex-1 flex-col items-center justify-center text-gray-400 font-thai">
-      <Icon name="heroicons:chat-bubble-left-right" class="mx-auto h-12 w-12 mb-3" />
-      <p class="text-sm font-medium">การสนทนา: {{ $route.params.id }}</p>
-      <p class="text-xs mt-1">ConversationDetail + MessageComposer (Task #17)</p>
+    <!-- Conversation detail -->
+    <div class="flex-1 overflow-hidden">
+      <ConversationDetail :conversation-id="($route.params.id as string)" />
     </div>
   </div>
 </template>
