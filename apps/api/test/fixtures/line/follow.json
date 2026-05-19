@@ -1,0 +1,8 @@
+{
+  "webhookEventId": "fixture-follow-001",
+  "type": "follow",
+  "mode": "active",
+  "timestamp": 1700000007000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "replyToken": "reply-token-follow-001"
+}

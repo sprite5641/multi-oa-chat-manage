@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-sticker-001",
+  "type": "message",
+  "mode": "active",
+  "timestamp": 1700000001000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "message": { "id": "fmsg002", "type": "sticker", "packageId": "11537", "stickerId": "52002734" },
+  "replyToken": "reply-token-sticker-001"
+}

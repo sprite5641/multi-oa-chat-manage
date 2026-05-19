@@ -1,0 +1,8 @@
+{
+  "webhookEventId": "fixture-unsend-001",
+  "type": "unsend",
+  "mode": "active",
+  "timestamp": 1700000010000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "unsend": { "messageId": "fmsg001" }
+}

@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-text-001",
+  "type": "message",
+  "mode": "active",
+  "timestamp": 1700000000000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "message": { "id": "fmsg001", "type": "text", "text": "Hello world" },
+  "replyToken": "reply-token-text-001"
+}

@@ -1,0 +1,16 @@
+{
+  "webhookEventId": "fixture-location-001",
+  "type": "message",
+  "mode": "active",
+  "timestamp": 1700000005000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "message": {
+    "id": "fmsg006",
+    "type": "location",
+    "title": "Bangkok",
+    "address": "Bangkok, Thailand",
+    "latitude": 13.7563,
+    "longitude": 100.5018
+  },
+  "replyToken": "reply-token-location-001"
+}

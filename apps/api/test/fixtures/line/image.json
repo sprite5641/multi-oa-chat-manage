@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-image-001",
+  "type": "message",
+  "mode": "active",
+  "timestamp": 1700000002000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "message": { "id": "fmsg003", "type": "image", "contentProvider": { "type": "line" } },
+  "replyToken": "reply-token-image-001"
+}

@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-postback-001",
+  "type": "postback",
+  "mode": "active",
+  "timestamp": 1700000006000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "postback": { "data": "action=buy&itemId=123", "params": {} },
+  "replyToken": "reply-token-postback-001"
+}

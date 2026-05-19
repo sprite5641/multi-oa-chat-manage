@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-audio-001",
+  "type": "message",
+  "mode": "active",
+  "timestamp": 1700000004000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "message": { "id": "fmsg005", "type": "audio", "duration": 5000, "contentProvider": { "type": "line" } },
+  "replyToken": "reply-token-audio-001"
+}

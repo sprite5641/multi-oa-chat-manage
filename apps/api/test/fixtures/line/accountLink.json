@@ -1,0 +1,9 @@
+{
+  "webhookEventId": "fixture-accountlink-001",
+  "type": "accountLink",
+  "mode": "active",
+  "timestamp": 1700000011000,
+  "source": { "type": "user", "userId": "Ufixture001" },
+  "link": { "result": "ok", "nonce": "fixture-nonce-001" },
+  "replyToken": "reply-token-accountlink-001"
+}

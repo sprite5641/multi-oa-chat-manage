@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { ChannelsModule } from './channels/channels.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { WorkersModule } from './workers/workers.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     TenantsModule,
     ChannelsModule,
     WebhooksModule,
+    WorkersModule,
   ],
 })
 export class AppModule {}

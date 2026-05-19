@@ -1,0 +1,7 @@
+{
+  "webhookEventId": "fixture-unfollow-001",
+  "type": "unfollow",
+  "mode": "active",
+  "timestamp": 1700000008000,
+  "source": { "type": "user", "userId": "Ufixture001" }
+}
