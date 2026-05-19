@@ -9,9 +9,12 @@ import {
 import * as argon2 from 'argon2';
 import { authenticator } from 'otplib';
 import { toDataURL } from 'qrcode';
+import { randomBytes } from 'crypto';
 import { eq, and } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type Redis from 'ioredis';
 import { DRIZZLE } from '../infra/database/database.module';
+import { REDIS } from '../infra/redis/redis.module';
 import * as schema from '../db/schema';
 import type { LoginDto, SignupDto, TotpVerifyDto, InvitationAcceptDto } from './dto/login.dto';
 import type { SessionUser } from '@oa-chat-center/shared-types';
@@ -23,10 +26,14 @@ const ARGON2_OPTIONS: argon2.Options = {
   parallelism: 1,
 };
 
+const WS_TOKEN_PREFIX = 'ws:token:';
+const WS_TOKEN_TTL = 30;
+
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(DRIZZLE) private readonly db: PostgresJsDatabase<typeof schema>,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   async signup(dto: SignupDto): Promise<SessionUser> {
@@ -279,6 +286,17 @@ export class AuthService {
       activeTenantId: activeTenantId ?? null,
       role: (role as SessionUser['role']) ?? null,
     };
+  }
+
+  async issueWsToken(user: SessionUser, tenantId: string): Promise<{ token: string }> {
+    const token = randomBytes(24).toString('hex');
+    await this.redis.set(
+      `${WS_TOKEN_PREFIX}${token}`,
+      JSON.stringify({ user, tenantId }),
+      'EX',
+      WS_TOKEN_TTL,
+    );
+    return { token };
   }
 
   private async hashToken(token: string): Promise<string> {

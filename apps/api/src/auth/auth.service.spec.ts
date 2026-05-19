@@ -1,9 +1,12 @@
 import { Test } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { DRIZZLE } from '../infra/database/database.module';
+import { REDIS } from '../infra/redis/redis.module';
 import * as argon2 from 'argon2';
 import { authenticator } from 'otplib';
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
+
+const mockRedis = { set: jest.fn().mockResolvedValue('OK'), getdel: jest.fn() };
 
 const mockUser = {
   id: 'user-uuid-1',
@@ -54,6 +57,7 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         { provide: DRIZZLE, useValue: makeDb() },
+        { provide: REDIS, useValue: mockRedis },
       ],
     }).compile();
     service = module.get(AuthService);
@@ -107,6 +111,7 @@ describe('AuthService', () => {
         providers: [
           AuthService,
           { provide: DRIZZLE, useValue: db },
+          { provide: REDIS, useValue: mockRedis },
         ],
       }).compile();
       const svc = module.get(AuthService);
@@ -124,6 +129,7 @@ describe('AuthService', () => {
         providers: [
           AuthService,
           { provide: DRIZZLE, useValue: db },
+          { provide: REDIS, useValue: mockRedis },
         ],
       }).compile();
       const svc = module.get(AuthService);
@@ -140,6 +146,7 @@ describe('AuthService', () => {
         providers: [
           AuthService,
           { provide: DRIZZLE, useValue: db },
+          { provide: REDIS, useValue: mockRedis },
         ],
       }).compile();
       const svc = module.get(AuthService);

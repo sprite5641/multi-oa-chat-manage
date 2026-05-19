@@ -16,6 +16,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
 import { MessagesModule } from './messages/messages.module';
 import { AttachmentsModule } from './attachments/attachments.module';
 import { WorkersModule } from './workers/workers.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { WorkersModule } from './workers/workers.module';
     MessagesModule,
     AttachmentsModule,
     WorkersModule,
+    RealtimeModule,
   ],
 })
 export class AppModule {}

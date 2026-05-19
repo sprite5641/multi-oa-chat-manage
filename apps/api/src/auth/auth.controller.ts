@@ -156,4 +156,13 @@ export class AuthController {
   me(@CurrentUser() user: SessionUser): SessionUser {
     return user;
   }
+
+  @Post('ws-token')
+  @HttpCode(200)
+  async wsToken(
+    @CurrentUser() user: SessionUser,
+  ): Promise<{ token: string }> {
+    const tenantId = user.activeTenantId ?? '';
+    return this.authService.issueWsToken(user, tenantId);
+  }
 }
