@@ -178,6 +178,20 @@ CREATE INDEX idx_inbound_unprocessed
   ON inbound_events(received_at)
   WHERE processed_at IS NULL;
 
+-- Invitations (tenant member invites via email)
+CREATE TABLE invitations (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id   UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  email       CITEXT NOT NULL,
+  role        TEXT NOT NULL DEFAULT 'agent',
+  token_hash  TEXT NOT NULL,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  used_at     TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT invitations_token_hash_uniq UNIQUE (token_hash)
+);
+CREATE INDEX idx_invitations_tenant_email ON invitations(tenant_id, email);
+
 -- Audit log (partitioned by month)
 CREATE TABLE audit_events (
   id            UUID NOT NULL DEFAULT gen_random_uuid(),

@@ -2,6 +2,7 @@
 -- Row-Level Security policies for multi-tenant isolation via GUC app.current_tenant
 
 ALTER TABLE conversations      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invitations        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contacts           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_attachments ENABLE ROW LEVEL SECURITY;
@@ -18,6 +19,16 @@ CREATE POLICY tenant_isolation_select ON conversations
   USING (tenant_id = current_setting('app.current_tenant', true)::uuid);
 
 CREATE POLICY tenant_isolation_modify ON conversations
+  FOR ALL
+  USING  (tenant_id = current_setting('app.current_tenant', true)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.current_tenant', true)::uuid);
+
+-- invitations
+CREATE POLICY tenant_isolation_select ON invitations
+  FOR SELECT
+  USING (tenant_id = current_setting('app.current_tenant', true)::uuid);
+
+CREATE POLICY tenant_isolation_modify ON invitations
   FOR ALL
   USING  (tenant_id = current_setting('app.current_tenant', true)::uuid)
   WITH CHECK (tenant_id = current_setting('app.current_tenant', true)::uuid);
