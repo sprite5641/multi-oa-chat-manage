@@ -21,7 +21,7 @@ describe('AuthController (e2e)', () => {
 
     await app.register(fastifySecureSession as any, {
       secret: process.env['SESSION_SECRET'] ?? 'test_session_secret_at_least_32_chars_long',
-      salt: 'test-salt',
+      salt: 'test-salt-1234ab',
       cookie: { path: '/', httpOnly: true, secure: false },
     });
 

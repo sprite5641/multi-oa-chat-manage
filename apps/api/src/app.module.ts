@@ -10,6 +10,7 @@ import { KmsModule } from './infra/kms/kms.module';
 import { R2Module } from './infra/r2/r2.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { TenantsModule } from './tenants/tenants.module';
 
 @Module({
   imports: [
@@ -33,7 +34,7 @@ import { AuthModule } from './auth/auth.module';
           ],
           censor: '[REDACTED]',
         },
-        ...(process.env['NODE_ENV'] !== 'production'
+        ...(process.env['NODE_ENV'] === 'development'
           ? { transport: { target: 'pino-pretty', options: { colorize: true } } }
           : {}),
       },
@@ -55,6 +56,7 @@ import { AuthModule } from './auth/auth.module';
     R2Module,
     HealthModule,
     AuthModule,
+    TenantsModule,
   ],
 })
 export class AppModule {}
