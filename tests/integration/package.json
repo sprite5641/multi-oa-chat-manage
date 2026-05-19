@@ -1,0 +1,14 @@
+{
+  "name": "@oa-chat-center/integration-tests",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "supertest": "^7.2.2",
+    "vitest": "^1.6.0"
+  }
+}

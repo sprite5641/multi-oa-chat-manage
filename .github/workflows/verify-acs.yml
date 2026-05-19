@@ -1,0 +1,134 @@
+name: Verify Acceptance Criteria
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/oa_chat_test
+  REDIS_URL: redis://localhost:6379
+  SESSION_SECRET: ci-session-secret-at-least-32-chars-long
+  KMS_LOCAL_KEY: ci-kms-key-at-least-32-chars-lo
+  MINIO_ENDPOINT: http://localhost:9000
+  MINIO_ACCESS_KEY: minio_admin
+  MINIO_SECRET_KEY: minio_password
+  MINIO_BUCKET: oa-chat-attachments
+  API_BASE: http://localhost:3000
+  WEB_BASE_URL: http://localhost:3001
+
+jobs:
+  integration-tests:
+    name: AC Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: oa_chat_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      minio:
+        image: minio/minio:latest
+        env:
+          MINIO_ROOT_USER: minio_admin
+          MINIO_ROOT_PASSWORD: minio_password
+        ports: ['9000:9000']
+        # TODO: MinIO doesn't support Docker healthcheck via service syntax; add a startup delay below
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run DB migrations
+        run: |
+          # TODO: replace with actual migration command once db/ runner is wired into CI
+          # pnpm --filter db migrate:up
+          echo "TODO: run migrations"
+
+      - name: Build API
+        run: pnpm --filter @oa-chat-center/api build
+
+      - name: Start API
+        run: |
+          # TODO: start API in background, wait for health endpoint
+          # pnpm --filter @oa-chat-center/api dev &
+          # npx wait-on http://localhost:3000/health --timeout 30000
+          echo "TODO: start API"
+        env:
+          NODE_ENV: test
+
+      - name: Run AC integration tests
+        run: |
+          # TODO: uncomment when tests are implemented
+          # pnpm --filter @oa-chat-center/integration-tests test
+          echo "TODO: run integration tests"
+
+      - name: Run AC e2e tests (API)
+        run: |
+          # pnpm --filter @oa-chat-center/api test:e2e
+          echo "TODO: run e2e tests"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            apps/api/test-results/
+            tests/integration/test-results/
+
+  load-tests:
+    name: AC3 Load Test (50 RPS webhook)
+    runs-on: ubuntu-latest
+    # TODO: only run on main branch after full infra is up
+    if: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: Run webhook load test
+        run: |
+          # TODO: start API first, then:
+          # k6 run tests/load/webhook-50rps.js \
+          #   --env WEBHOOK_URL=$API_BASE \
+          #   --env WEBHOOK_HASH=$TEST_WEBHOOK_HASH \
+          #   --env CHANNEL_SECRET=$TEST_CHANNEL_SECRET
+          echo "TODO: run k6 load test"

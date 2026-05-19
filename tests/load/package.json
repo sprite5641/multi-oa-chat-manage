@@ -1,0 +1,11 @@
+{
+  "name": "@oa-chat-center/load-tests",
+  "version": "0.0.1",
+  "private": true,
+  "description": "k6 load tests for OA Chat Center",
+  "scripts": {
+    "test:webhook": "k6 run webhook-50rps.js",
+    "test:roundtrip": "k6 run full-roundtrip.js"
+  },
+  "devDependencies": {}
+}
