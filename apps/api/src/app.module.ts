@@ -1,4 +1,4 @@
-import { Module, MiddlewareConsumer } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { BullModule } from '@nestjs/bullmq';
@@ -9,6 +9,7 @@ import { RedisModule } from './infra/redis/redis.module';
 import { KmsModule } from './infra/kms/kms.module';
 import { R2Module } from './infra/r2/r2.module';
 import { HealthModule } from './health/health.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { HealthModule } from './health/health.module';
     KmsModule,
     R2Module,
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

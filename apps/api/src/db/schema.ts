@@ -212,6 +212,24 @@ export const inboundEvents = pgTable(
   }),
 );
 
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+    email: citext('email').notNull(),
+    role: text('role').notNull().default('agent'),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    usedAt: timestamptz('used_at'),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => ({
+    uniqToken: uniqueIndex('invitations_token_hash_uniq').on(t.tokenHash),
+    idxTenantEmail: index('idx_invitations_tenant_email').on(t.tenantId, t.email),
+  }),
+);
+
 export const auditEvents = pgTable('audit_events', {
   id: uuid('id').primaryKey().defaultRandom(),
   tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
