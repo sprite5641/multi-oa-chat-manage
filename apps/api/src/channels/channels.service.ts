@@ -7,10 +7,14 @@ import {
 import { eq, and, sql } from 'drizzle-orm';
 import { randomBytes } from 'crypto';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type Redis from 'ioredis';
 import { DRIZZLE } from '../infra/database/database.module';
+import { REDIS } from '../infra/redis/redis.module';
 import { KmsService } from '../infra/kms/kms.service';
 import * as schema from '../db/schema';
 import type { ConnectChannelDto } from './dto/channel.dto';
+
+const CHANNEL_HASH_TTL = 300; // 5 minutes
 
 export interface ChannelResponse {
   id: string;
@@ -32,6 +36,7 @@ export interface ChannelResponse {
 export class ChannelsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: PostgresJsDatabase<typeof schema>,
+    @Inject(REDIS) private readonly redis: Redis,
     private readonly kms: KmsService,
   ) {}
 
@@ -108,6 +113,23 @@ export class ChannelsService {
       .limit(1);
 
     return channel ?? null;
+  }
+
+  async findByWebhookHashCached(webhookHash: string): Promise<typeof schema.channels.$inferSelect | null> {
+    const cacheKey = `channel:hash:${webhookHash}`;
+    const cached = await this.redis.get(cacheKey);
+    if (cached === 'null') return null;
+    if (cached) {
+      try {
+        return JSON.parse(cached) as typeof schema.channels.$inferSelect;
+      } catch {
+        // fall through to DB
+      }
+    }
+
+    const channel = await this.findByWebhookHash(webhookHash);
+    await this.redis.setex(cacheKey, CHANNEL_HASH_TTL, channel ? JSON.stringify(channel) : 'null');
+    return channel;
   }
 
   async markVerified(id: string, tenantId: string, apiBase: string): Promise<ChannelResponse> {

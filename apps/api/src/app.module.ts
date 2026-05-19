@@ -12,6 +12,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { ChannelsModule } from './channels/channels.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { ChannelsModule } from './channels/channels.module';
     AuthModule,
     TenantsModule,
     ChannelsModule,
+    WebhooksModule,
   ],
 })
 export class AppModule {}
