@@ -10,7 +10,8 @@
     "types": ["node", "jest"],
     "paths": {
       "@oa-chat-center/shared-types": ["../../packages/shared-types/src/index.ts"],
-      "@oa-chat-center/line-sdk-wrapper": ["../../packages/line-sdk-wrapper/src/index.ts"]
+      "@oa-chat-center/line-sdk-wrapper": ["../../packages/line-sdk-wrapper/src/index.ts"],
+      "meilisearch": ["./node_modules/meilisearch/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*", "../../packages/shared-types/src/**/*", "../../packages/line-sdk-wrapper/src/**/*"],

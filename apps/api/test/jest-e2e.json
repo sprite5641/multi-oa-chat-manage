@@ -3,8 +3,9 @@
   "rootDir": "../",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
-  "transform": { "^.+\\.(t|j)s$": "ts-jest" },
+  "transform": { "^.+\\.ts$": "ts-jest" },
   "moduleNameMapper": {
-    "^@oa-chat-center/shared-types$": "<rootDir>/packages/shared-types/src/index.ts"
+    "^@oa-chat-center/shared-types$": "<rootDir>/packages/shared-types/src/index.ts",
+    "^meilisearch$": "<rootDir>/apps/api/src/__mocks__/meilisearch.js"
   }
 }

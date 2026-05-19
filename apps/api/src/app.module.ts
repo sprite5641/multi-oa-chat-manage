@@ -19,6 +19,7 @@ import { WorkersModule } from './workers/workers.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { ConversationsModule } from './conversations/conversations.module';
 import { AuditModule } from './audit/audit.module';
+import { PdpaModule } from './pdpa/pdpa.module';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { AuditModule } from './audit/audit.module';
     RealtimeModule,
     ConversationsModule,
     AuditModule,
+    PdpaModule,
   ],
 })
 export class AppModule {}

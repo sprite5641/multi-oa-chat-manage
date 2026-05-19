@@ -2,7 +2,7 @@ import { Controller, Get, Inject, Res, SetMetadata } from '@nestjs/common';
 import { collectDefaultMetrics, register } from 'prom-client';
 import type { FastifyReply } from 'fastify';
 import { HeadBucketCommand } from '@aws-sdk/client-s3';
-import type { MeiliSearch } from 'meilisearch';
+import type { Meilisearch, Health } from 'meilisearch';
 import { DRIZZLE } from '../infra/database/database.module';
 import { REDIS } from '../infra/redis/redis.module';
 import { R2Service } from '../infra/r2/r2.service';
@@ -22,7 +22,7 @@ export class HealthController {
     @Inject(DRIZZLE) private readonly db: PostgresJsDatabase,
     @Inject(REDIS) private readonly redis: Redis,
     private readonly r2: R2Service,
-    @Inject(MEILI) private readonly meili: MeiliSearch,
+    @Inject(MEILI) private readonly meili: Meilisearch,
   ) {}
 
   @Public()
@@ -50,7 +50,7 @@ export class HealthController {
         .catch(() => { checks['r2'] = 'fail'; }),
 
       this.meili.health()
-        .then((h) => { checks['meilisearch'] = h.status === 'available' ? 'ok' : 'fail'; })
+        .then((h: Health) => { checks['meilisearch'] = h.status === 'available' ? 'ok' : 'fail'; })
         .catch(() => { checks['meilisearch'] = 'fail'; }),
     ]);
 
