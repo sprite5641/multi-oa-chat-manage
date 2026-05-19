@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.next/
+.nuxt/
+.output/
+*.log
+.DS_Store
+.cache/
+coverage/
+.idea/
+.vscode/
+*.tsbuildinfo
+pnpm-lock.yaml
+.pnpm-store/
