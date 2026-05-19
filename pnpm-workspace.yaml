@@ -1,6 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'db'
 allowBuilds:
   '@nestjs/core': true
   '@parcel/watcher': true

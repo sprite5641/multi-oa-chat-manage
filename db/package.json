@@ -1,0 +1,14 @@
+{
+  "name": "@oa-chat-center/db",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "migrate": "node-pg-migrate up --migrations-dir migrations --database-url-var DATABASE_URL",
+    "migrate:down": "node-pg-migrate down --migrations-dir migrations --database-url-var DATABASE_URL",
+    "migrate:create": "node-pg-migrate create --migrations-dir migrations",
+    "seed": "psql \"$DATABASE_URL\" -f seed/dev.sql"
+  },
+  "devDependencies": {
+    "node-pg-migrate": "^7.0.0"
+  }
+}
