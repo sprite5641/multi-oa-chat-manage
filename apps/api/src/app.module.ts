@@ -11,6 +11,7 @@ import { R2Module } from './infra/r2/r2.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { TenantsModule } from './tenants/tenants.module';
+import { ChannelsModule } from './channels/channels.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { TenantsModule } from './tenants/tenants.module';
     HealthModule,
     AuthModule,
     TenantsModule,
+    ChannelsModule,
   ],
 })
 export class AppModule {}

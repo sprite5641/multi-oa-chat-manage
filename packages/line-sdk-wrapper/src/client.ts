@@ -65,15 +65,14 @@ export class LineClient {
     return verifySignature(this.channelSecret, rawBody, signature);
   }
 
-  // Delegate all LINE API methods
-  replyMessage = this.methods.replyMessage.bind(this.methods);
-  pushMessage = this.methods.pushMessage.bind(this.methods);
-  multicast = this.methods.multicast.bind(this.methods);
-  broadcast = this.methods.broadcast.bind(this.methods);
-  narrowcast = this.methods.narrowcast.bind(this.methods);
-  getMessageContent = this.methods.getMessageContent.bind(this.methods);
-  getProfile = this.methods.getProfile.bind(this.methods);
-  getGroupMemberProfile = this.methods.getGroupMemberProfile.bind(this.methods);
-  setRichMenu = this.methods.setRichMenu.bind(this.methods);
-  setDefaultRichMenu = this.methods.setDefaultRichMenu.bind(this.methods);
+  replyMessage(...args: Parameters<LineMethods['replyMessage']>) { return this.methods.replyMessage(...args); }
+  pushMessage(...args: Parameters<LineMethods['pushMessage']>) { return this.methods.pushMessage(...args); }
+  multicast(...args: Parameters<LineMethods['multicast']>) { return this.methods.multicast(...args); }
+  broadcast(...args: Parameters<LineMethods['broadcast']>) { return this.methods.broadcast(...args); }
+  narrowcast(...args: Parameters<LineMethods['narrowcast']>) { return this.methods.narrowcast(...args); }
+  getMessageContent(...args: Parameters<LineMethods['getMessageContent']>) { return this.methods.getMessageContent(...args); }
+  getProfile(...args: Parameters<LineMethods['getProfile']>) { return this.methods.getProfile(...args); }
+  getGroupMemberProfile(...args: Parameters<LineMethods['getGroupMemberProfile']>) { return this.methods.getGroupMemberProfile(...args); }
+  setRichMenu(...args: Parameters<LineMethods['setRichMenu']>) { return this.methods.setRichMenu(...args); }
+  setDefaultRichMenu(...args: Parameters<LineMethods['setDefaultRichMenu']>) { return this.methods.setDefaultRichMenu(...args); }
 }

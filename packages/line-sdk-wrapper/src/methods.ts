@@ -36,15 +36,15 @@ export class LineMethods {
     return this.call('pushMessage', (c) => c.pushMessage({ to, messages }));
   }
 
-  async multicast(to: string[], messages: line.messagingApi.Message[]): Promise<line.messagingApi.MulticastResponse> {
+  async multicast(to: string[], messages: line.messagingApi.Message[]): Promise<unknown> {
     return this.call('multicast', (c) => c.multicast({ to, messages }));
   }
 
-  async broadcast(messages: line.messagingApi.Message[]): Promise<line.messagingApi.BroadcastResponse> {
+  async broadcast(messages: line.messagingApi.Message[]): Promise<unknown> {
     return this.call('broadcast', (c) => c.broadcast({ messages }));
   }
 
-  async narrowcast(request: line.messagingApi.NarrowcastRequest): Promise<line.messagingApi.NarrowcastResponse> {
+  async narrowcast(request: line.messagingApi.NarrowcastRequest): Promise<unknown> {
     return this.call('narrowcast', (c) => c.narrowcast(request));
   }
 
@@ -67,15 +67,15 @@ export class LineMethods {
     return this.call('getProfile', (c) => c.getProfile(userId));
   }
 
-  async getGroupMemberProfile(groupId: string, userId: string): Promise<line.messagingApi.GroupMemberProfileResponse> {
+  async getGroupMemberProfile(groupId: string, userId: string): Promise<line.messagingApi.GroupUserProfileResponse> {
     return this.call('getGroupMemberProfile', (c) => c.getGroupMemberProfile(groupId, userId));
   }
 
-  async setRichMenu(richMenuId: string, userId: string): Promise<line.messagingApi.LinkRichMenuToUserResponse> {
-    return this.call('setRichMenu', (c) => c.linkRichMenuToUser(userId, richMenuId));
+  async setRichMenu(richMenuId: string, userId: string): Promise<unknown> {
+    return this.call('setRichMenu', (c) => c.linkRichMenuIdToUser(userId, richMenuId));
   }
 
-  async setDefaultRichMenu(richMenuId: string): Promise<line.messagingApi.SetDefaultRichMenuResponse> {
+  async setDefaultRichMenu(richMenuId: string): Promise<unknown> {
     return this.call('setDefaultRichMenu', (c) => c.setDefaultRichMenu(richMenuId));
   }
 }
