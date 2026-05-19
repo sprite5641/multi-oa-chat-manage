@@ -4,6 +4,6 @@
   "mode": "active",
   "timestamp": 1700000006000,
   "source": { "type": "user", "userId": "Ufixture001" },
-  "postback": { "data": "action=buy&itemId=123", "params": {} },
+  "postback": { "data": "action=buy&itemId=123" },
   "replyToken": "reply-token-postback-001"
 }

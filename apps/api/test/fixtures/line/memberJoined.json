@@ -4,6 +4,5 @@
   "mode": "active",
   "timestamp": 1700000009000,
   "source": { "type": "group", "groupId": "Cgroup001", "userId": "Ufixture001" },
-  "joined": { "members": [{ "type": "user", "userId": "Ufixture002" }] },
-  "replyToken": "reply-token-memberjoined-001"
+  "joined": { "members": [{ "type": "user", "userId": "Ufixture002" }] }
 }
